@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head(${pageTitle})}"></head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<div class="app-shell">
+  <aside th:replace="~{shared :: sidebar}"></aside>
+  <div class="workspace">
+    <header th:replace="~{shared :: topbar}"></header>
+    <main id="main-content" class="main-content">
+      <div class="page-heading">
+        <div><a class="back-link" th:href="${backUrl}">返回列表</a><h1 th:text="${pageTitle}"></h1><p class="subtitle mono" th:if="${subtitle != null and subtitle != ''}" th:text="${subtitle}"></p></div>
+        <div class="toolbar" th:if="${topActions != null}">
+          <th:block th:each="item : ${topActions}">
+            <form th:if="${item.method == 'POST'}" th:action="${item.href}" method="post" th:attr="data-confirm=${item.confirm}"><button class="button button-primary" type="submit" th:text="${item.label}"></button></form>
+            <a th:unless="${item.method == 'POST'}" class="button button-outline" th:href="${item.href}" th:text="${item.label}"></a>
+          </th:block>
+        </div>
+      </div>
+      <div th:replace="~{shared :: alerts}"></div>
+      <form class="filter-bar panel" method="get" th:if="${filters != null and not #lists.isEmpty(filters)}">
+        <div class="filter-field" th:each="filter : ${filters}">
+          <label th:for="${'filter-' + filter.name}" th:text="${filter.label}"></label>
+          <input th:type="${filter.type}" th:id="${'filter-' + filter.name}" th:name="${filter.name}" th:value="${filter.value}">
+        </div>
+        <button class="button button-primary" type="submit">查询</button>
+      </form>
+      <section class="panel" aria-labelledby="facts-heading">
+        <div class="panel-heading"><h2 id="facts-heading">基本信息</h2></div>
+        <dl class="facts-grid" th:if="${facts != null and not #lists.isEmpty(facts)}"><div th:each="fact : ${facts}"><dt th:text="${fact.label}"></dt><dd th:text="${fact.value != null and fact.value != '' ? fact.value : '—'}"></dd></div></dl>
+        <p class="inline-empty panel-padding" th:if="${facts == null or #lists.isEmpty(facts)}">暂无基本信息。</p>
+      </section>
+      <section class="panel" th:each="section : ${sections}" th:attr="aria-label=${section.title}">
+        <div class="panel-heading"><h2 th:text="${section.title}"></h2></div>
+        <div th:replace="~{shared :: table(${section.columns}, ${section.rows}, '尚无关联记录。', ${section.showActions})}"></div>
+      </section>
+      <section class="panel" aria-labelledby="timeline-heading" th:if="${timeline != null and not #lists.isEmpty(timeline)}">
+        <div class="panel-heading"><h2 id="timeline-heading">状态流转记录</h2><p>按系统记录展示操作与业务进程。</p></div>
+        <ol class="timeline" th:if="${timeline != null and not #lists.isEmpty(timeline)}">
+          <li th:each="event : ${timeline}"><span class="timeline-point" aria-hidden="true"></span><div class="timeline-heading"><h3 th:text="${event.title}"></h3><span class="timeline-time" th:text="${event.time}"></span></div><p th:if="${event.description != null and event.description != ''}" th:text="${event.description}"></p></li>
+        </ol>
+        <p class="inline-empty panel-padding" th:if="${timeline == null or #lists.isEmpty(timeline)}">暂无流转记录。</p>
+      </section>
+    </main>
+    <footer class="workspace-footer">低空物流运营系统 · 教学演示，非真实飞行控制</footer>
+  </div>
+</div>
+<script th:src="@{/app.js}" defer></script>
+</body>
+</html>

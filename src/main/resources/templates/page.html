@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head(${pageTitle})}"></head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<div class="app-shell">
+  <aside th:replace="~{shared :: sidebar}"></aside>
+  <div class="workspace">
+    <header th:replace="~{shared :: topbar}"></header>
+    <main id="main-content" class="main-content">
+      <div class="page-heading">
+        <div><p class="eyebrow">低空物流 · 运营控制台</p><h1 th:text="${pageTitle}"></h1><p class="subtitle" th:if="${subtitle != null and subtitle != ''}" th:text="${subtitle}"></p></div>
+        <div class="toolbar" th:if="${topActions != null}"><th:block th:each="item : ${topActions}"><form th:if="${item.method == 'POST'}" th:action="${item.href}" method="post" th:attr="data-confirm=${item.confirm}"><button class="button button-primary" type="submit" th:text="${item.label}"></button></form><a th:unless="${item.method == 'POST'}" class="button button-primary" th:href="${item.href}" th:text="${item.label}"></a></th:block></div>
+      </div>
+      <div th:replace="~{shared :: alerts}"></div>
+      <section class="stats-grid" aria-label="数据概览" th:if="${stats != null and not #lists.isEmpty(stats)}">
+        <article class="stat-card" th:each="stat : ${stats}"><p th:text="${stat.label}"></p><strong th:text="${stat.value}"></strong><span th:if="${stat.hint != null and stat.hint != ''}" th:text="${stat.hint}"></span></article>
+      </section>
+      <section class="panel" aria-label="查询与结果">
+        <form class="filter-bar" method="get" th:if="${filters != null and not #lists.isEmpty(filters)}">
+          <div class="filter-field" th:each="filter : ${filters}">
+            <label th:for="${'filter-' + filter.name}" th:text="${filter.label}"></label>
+            <select th:if="${filter.type == 'select'}" th:id="${'filter-' + filter.name}" th:name="${filter.name}">
+              <option value="">全部</option>
+              <option th:each="option : ${filter.options}" th:if="${option.value != ''}" th:value="${option.value}" th:text="${option.label}" th:selected="${#strings.toString(filter.value) == #strings.toString(option.value)}"></option>
+            </select>
+            <input th:unless="${filter.type == 'select'}" th:type="${filter.type}" th:id="${'filter-' + filter.name}" th:name="${filter.name}" th:value="${filter.value}">
+          </div>
+          <button class="button button-primary" type="submit">查询</button>
+        </form>
+        <div th:replace="~{shared :: table(${columns}, ${rows}, ${emptyMessage}, true)}"></div>
+        <nav class="pagination" aria-label="分页" th:if="${pagination != null}">
+          <span th:text="${'第 ' + pagination.page + ' 页'}"></span>
+          <div class="toolbar">
+            <a class="button button-outline button-small" th:if="${pagination.prevUrl != null and pagination.prevUrl != ''}" th:href="${pagination.prevUrl}" rel="prev">上一页</a>
+            <span class="button button-small is-disabled" th:unless="${pagination.prevUrl != null and pagination.prevUrl != ''}" aria-disabled="true">上一页</span>
+            <a class="button button-outline button-small" th:if="${pagination.hasNext}" th:href="${pagination.nextUrl}" rel="next">下一页</a>
+            <span class="button button-small is-disabled" th:unless="${pagination.hasNext}" aria-disabled="true">下一页</span>
+          </div>
+        </nav>
+      </section>
+    </main>
+    <footer class="workspace-footer">低空物流运营系统 · 教学演示，非真实飞行控制</footer>
+  </div>
+</div>
+<script th:src="@{/app.js}" defer></script>
+</body>
+</html>

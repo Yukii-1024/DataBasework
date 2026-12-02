@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head('登录')}"></head>
+<body class="login-page">
+<a class="skip-link" href="#login-form">跳到登录表单</a>
+<main class="login-layout">
+  <section class="login-intro" aria-labelledby="intro-heading">
+    <a th:replace="~{shared :: brand}"></a>
+    <svg class="route-map" viewBox="0 0 380 220" aria-hidden="true">
+      <defs>
+        <pattern id="routeGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M28 0H0V28" fill="none" stroke="currentColor" stroke-opacity=".14"/>
+        </pattern>
+      </defs>
+      <rect width="380" height="220" fill="url(#routeGrid)"/>
+      <path d="M22 172C84 152 92 86 158 96S250 42 344 62" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 6"/>
+      <circle cx="22" cy="172" r="3.5" fill="currentColor"/>
+      <circle cx="158" cy="96" r="3.5" fill="currentColor"/>
+      <circle cx="344" cy="62" r="3.5" fill="currentColor"/>
+      <path d="m344 62-12 2 7 7z" fill="currentColor"/>
+    </svg>
+    <div class="login-intro-copy">
+      <p class="eyebrow">低空物流 · 运营控制台</p>
+      <h1 id="intro-heading">固定站点之间的<br>低空配送运营</h1>
+      <p>集中处理订单、调度、飞行状态、异常处置与设备维修；每一次状态变更都写入业务时间线。</p>
+    </div>
+    <ol class="workflow" aria-label="业务流程">
+      <li><b>01</b>订单受理</li>
+      <li><b>02</b>调度执行</li>
+      <li><b>03</b>到站签收</li>
+      <li><b>04</b>异常与运维</li>
+    </ol>
+    <p class="simulation-note">教学模拟环境 · MySQL 8.4<br>飞行状态由人员录入，不连接真实飞控、支付、天气或遥测服务。</p>
+  </section>
+  <section class="login-card" aria-labelledby="login-heading">
+    <div class="login-card-heading"><p class="eyebrow">账户登录</p><h2 id="login-heading">进入运营工作台</h2><p class="muted">使用分配给您的账户登录系统。</p></div>
+    <div class="notice notice-error" role="alert" th:if="${param.error != null}">登录失败，请检查用户名、密码或账户状态。</div>
+    <div class="notice notice-success" role="status" th:if="${param.logout != null}">您已安全退出登录。</div>
+    <div th:replace="~{shared :: alerts}"></div>
+    <form id="login-form" class="login-form" th:action="@{/login}" method="post">
+      <div class="form-field"><label for="username">用户名</label><input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></div>
+      <div class="form-field"><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="button button-primary" type="submit">登录系统</button>
+    </form>
+    <details class="demo-accounts" th:if="${demoPassword != null and demoPassword != ''}">
+      <summary>演示账户说明</summary>
+      <dl><div><dt>管理员</dt><dd>admin</dd></div><div><dt>调度员</dt><dd>dispatch</dd></div><div><dt>运维员</dt><dd>operator</dd></div><div><dt>客户</dt><dd>customer / customer2</dd></div></dl>
+      <p>演示密码：<code th:text="${demoPassword}"></code></p><p class="field-hint">仅限演示环境使用，请勿用于存储真实业务信息。</p>
+    </details>
+    <p class="login-footer">按角色授权访问 · 关键操作留痕 · 模拟环境</p>
+  </section>
+</main>
+</body>
+</html>

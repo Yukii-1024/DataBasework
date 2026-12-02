@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#18252b">
+  <title th:text="${title} + ' · 低空物流运营系统'">低空物流运营系统</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<a class="brand" th:fragment="brand" th:href="@{/}" aria-label="低空物流运营系统首页">
+  <span class="brand-mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 20.2 20 12 16.1 3.8 20 12 3.2Z"/></svg>
+  </span>
+  <span>低空物流<span class="brand-caption">运营管理系统</span></span>
+</a>
+<aside class="sidebar" th:fragment="sidebar">
+  <a th:replace="~{shared :: brand}"></a>
+  <nav class="navigation" aria-label="主要导航">
+    <div class="nav-group" th:each="group : ${navGroups}">
+      <p class="nav-group-label" th:text="${group.label}"></p>
+      <a th:each="item : ${group.items}" th:href="${item.href}" th:text="${item.label}"
+         th:classappend="${active != null and (item.href == '/' ? active == '/' : #strings.startsWith(active, item.href))} ? 'is-active' : ''"
+         th:attr="aria-current=${active != null and (item.href == '/' ? active == '/' : #strings.startsWith(active, item.href))} ? 'page' : null">导航</a>
+    </div>
+  </nav>
+  <div class="sidebar-note"><span class="live-dot" aria-hidden="true"></span><div><strong>模拟运行中</strong><p>MySQL 8.4 · 本机教学环境<br>操作记录可查询、可追溯</p></div></div>
+</aside>
+<header class="topbar" th:fragment="topbar">
+  <div class="topbar-context"><span class="topbar-title">运营工作台</span><span class="environment"><span class="live-dot" aria-hidden="true"></span>模拟环境 · MySQL</span></div>
+  <div class="account" th:if="${user != null}">
+    <span class="account-name" th:text="${user.displayName}">用户</span>
+    <span class="role" th:text="${user.role}">角色</span>
+    <form th:action="@{/logout}" method="post"><button class="button button-quiet button-small" type="submit">退出登录</button></form>
+  </div>
+</header>
+<div th:fragment="alerts" class="alerts">
+  <div class="notice notice-success" role="status" th:if="${success != null and success != ''}" th:text="${success}"></div>
+  <div class="notice notice-error" role="alert" th:if="${error != null and error != ''}" th:text="${error}"></div>
+</div>
+<div th:fragment="table(columns, rows, emptyMessage, showActions)" class="table-scroll" role="region" aria-label="数据列表" tabindex="0">
+  <table class="data-table">
+    <thead><tr><th scope="col" th:each="column : ${columns}" th:text="${column.label}" th:classappend="${(column.numeric ? 'num' : '') + (column.mono ? ' mono' : '')}"></th><th scope="col" th:if="${showActions}" class="action-heading">操作</th></tr></thead>
+    <tbody>
+      <tr th:each="row : ${rows}">
+        <td th:each="column : ${columns}" th:classappend="${(column.numeric ? 'num' : '') + (column.mono ? ' mono' : '') + (column.nowrap ? ' nowrap' : '')}">
+          <span th:if="${#strings.endsWith(column.key, 'status')}" class="badge" th:attr="data-status=${row[column.key]}" th:text="${row[column.key] != null ? row[column.key] : '—'}"></span>
+          <span th:unless="${#strings.endsWith(column.key, 'status')}" th:text="${row[column.key] != null ? row[column.key] : '—'}" th:attr="title=${#strings.endsWith(column.key, '_no') ? row[column.key] : null}"></span>
+        </td>
+        <td th:if="${showActions}">
+          <div class="row-actions" th:if="${row['_actions'] != null and not #lists.isEmpty(row['_actions'])}">
+            <th:block th:each="item : ${row['_actions']}">
+              <form th:if="${item.method == 'POST'}" th:action="${item.href}" method="post" th:attr="data-confirm=${item.confirm}"><button class="button button-small button-outline" type="submit" th:text="${item.label}"></button></form>
+              <a th:unless="${item.method == 'POST'}" class="text-link" th:href="${item.href}" th:text="${item.label}"></a>
+            </th:block>
+          </div>
+          <span class="muted" th:if="${row['_actions'] == null or #lists.isEmpty(row['_actions'])}">—</span>
+        </td>
+      </tr>
+      <tr th:if="${rows == null or #lists.isEmpty(rows)}"><td class="empty-state" th:colspan="${#lists.size(columns) + (showActions ? 1 : 0)}"><strong>暂无记录</strong><p th:text="${emptyMessage}"></p></td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

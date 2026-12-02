@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head(${pageTitle != null ? pageTitle : '请求未完成'})}"></head>
+<body class="error-page">
+<main class="error-card">
+  <p class="eyebrow">低空物流 · 运营控制台</p>
+  <p class="error-code" th:text="${status != null ? status : '提示'}"></p>
+  <h1 th:text="${pageTitle != null ? pageTitle : '请求未完成'}"></h1>
+  <p class="error-description" role="alert" th:text="${error != null and error != '' ? error : '当前请求无法完成，请返回首页继续操作。'}"></p>
+  <a class="button button-primary" th:href="@{/}">返回首页</a>
+  <p class="field-hint">如问题持续出现，请联系系统管理员。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared :: head(${pageTitle})}"></head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<div class="app-shell">
+  <aside th:replace="~{shared :: sidebar}"></aside>
+  <div class="workspace">
+    <header th:replace="~{shared :: topbar}"></header>
+    <main id="main-content" class="main-content">
+      <div class="page-heading"><div><a class="back-link" th:href="${backUrl}">返回列表</a><h1 th:text="${pageTitle}"></h1><p class="subtitle" th:if="${subtitle != null and subtitle != ''}" th:text="${subtitle}"></p></div></div>
+      <div th:replace="~{shared :: alerts}"></div>
+      <section class="panel form-panel" aria-label="业务表单">
+        <div class="panel-heading"><h2>填写信息</h2><p>标有 <span class="required-mark">*</span> 的项目为必填项。</p></div>
+        <form th:action="${action}" method="post" class="business-form">
+          <div class="form-grid">
+            <th:block th:each="field : ${fields}">
+              <input th:if="${field.type == 'hidden'}" type="hidden" th:name="${field.name}" th:value="${field.value}">
+              <div th:if="${field.type != 'hidden' and field.type != 'checkboxes'}" class="form-field" th:classappend="${field.type == 'textarea'} ? 'full-width' : ''">
+                <label th:for="${'field-' + field.name}"><span th:text="${field.label}"></span><span class="required-mark" th:if="${field.required}" aria-hidden="true"> *</span></label>
+                <select th:if="${field.type == 'select'}" th:id="${'field-' + field.name}" th:name="${field.name}" th:required="${field.required}" th:attr="aria-describedby=${'hint-' + field.name}">
+                  <option value="" th:text="${field.options == null or #lists.isEmpty(field.options)} ? '暂无可选项' : '请选择'"></option>
+                  <option th:each="option : ${field.options}" th:if="${option.value != ''}" th:value="${option.value}" th:text="${option.label}" th:selected="${#strings.toString(field.value) == #strings.toString(option.value)}"></option>
+                </select>
+                <textarea th:if="${field.type == 'textarea'}" rows="5" th:id="${'field-' + field.name}" th:name="${field.name}" th:required="${field.required}" th:attr="aria-describedby=${'hint-' + field.name}" th:text="${field.value}"></textarea>
+                <input th:if="${field.type != 'select' and field.type != 'textarea'}" th:type="${field.type}" th:id="${'field-' + field.name}" th:name="${field.name}" th:value="${field.type == 'password' ? '' : field.value}" th:required="${field.required}" th:min="${field.min}" th:max="${field.max}" th:step="${field.step}" th:attr="aria-describedby=${'hint-' + field.name},autocomplete=${field.type == 'password' ? 'new-password' : null}">
+                <p class="field-hint" th:id="${'hint-' + field.name}"><span th:text="${field.hint}"></span><span th:if="${field.type == 'select' and (field.options == null or #lists.isEmpty(field.options))}"> 当前没有符合条件的选项，请检查相关业务数据。</span></p>
+              </div>
+              <fieldset th:if="${field.type == 'checkboxes'}" class="form-field checkbox-field full-width" th:attr="aria-describedby=${'hint-' + field.name},data-required-group=${field.required}">
+                <legend><span th:text="${field.label}"></span><span class="required-mark" th:if="${field.required}" aria-hidden="true"> *</span></legend>
+                <p class="field-hint" th:id="${'hint-' + field.name}" th:text="${field.hint}"></p>
+                <div class="checkbox-list" th:if="${field.options != null and not #lists.isEmpty(field.options)}">
+                  <label class="checkbox-option" th:each="option, optionStat : ${field.options}" th:for="${'field-' + field.name + '-' + optionStat.index}">
+                    <input type="checkbox" th:id="${'field-' + field.name + '-' + optionStat.index}" th:name="${field.name}" th:value="${option.value}" th:checked="${field.value != '' and #arrays.contains(#strings.arraySplit(#strings.toString(field.value), ','), #strings.toString(option.value))}">
+                    <span th:text="${option.label}"></span>
+                  </label>
+                </div>
+                <p class="inline-empty" th:if="${field.options == null or #lists.isEmpty(field.options)}">暂无符合条件的可选记录。请返回检查业务状态后再操作。</p>
+                <p class="field-hint" th:if="${field.required}">请至少选择一项。</p>
+              </fieldset>
+            </th:block>
+          </div>
+          <div class="form-footer"><button class="button button-primary" type="submit" th:text="${submitLabel}">保存</button><a class="button button-outline" th:href="${backUrl}">取消并返回</a></div>
+        </form>
+      </section>
+    </main>
+    <footer class="workspace-footer">低空物流运营系统 · 所有业务操作均由服务端校验并记录</footer>
+  </div>
+</div>
+<script th:src="@{/app.js}" defer></script>
+</body>
+</html>
